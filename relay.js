@@ -188,6 +188,7 @@ async function handleCorr(ws, m) {
 //   {t:"camp_send", d, to?}                -> diğerlerine (ya da yalnız "to" koltuğuna) {t:"camp_msg", from, d}
 //   {t:"camp_info", info}                  -> herkese {t:"camp_peer", seat, info, on:true}
 //   {t:"camp_kick", seat}                  (yalnız ev sahibi) -> atılana {t:"camp_kicked"}, diğerlerine {t:"camp_left", seat, kicked:true}
+//   {t:"camp_unban"}                       (yalnız ev sahibi) davet etti: çıkarılanların bekleme süresi kalkar
 //   {t:"camp_leave"}                       misafir: {t:"camp_left", seat}; ev sahibi: herkese {t:"camp_closed"}
 //                                          (oyun masasında kapanmaz: {t:"camp_host", from} ile yeni ev sahibi)
 //   {t:"camp_pub", pub|null}               (yalnız ev sahibi) Yardım Panosu'na as / indir
@@ -446,6 +447,12 @@ function handleCamp(ws, m) {
       const was = !!room.open;
       room.open = m.open ? cleanInfo(m.open) : null;
       if (room.open && !was) room.open_at = Date.now();
+      return;
+    }
+    case "camp_unban": {
+      // ev sahibi arkadaşlarını davet etti: yanlışlıkla çıkarılan biri beklemeden geri dönebilsin
+      if (ws.seat !== 0) return;
+      room.banned.clear();
       return;
     }
     case "camp_kick": {
