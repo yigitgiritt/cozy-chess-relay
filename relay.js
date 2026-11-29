@@ -194,7 +194,8 @@ async function handleCorr(ws, m) {
 //   {t:"camp_pub", pub|null}               (yalnız ev sahibi) Yardım Panosu'na as / indir
 //   {t:"camp_cfg", lim, open}             (yalnız ev sahibi) oyuncu sınırı (2-4) ve Açık Kamplar listesinde görünme
 //                                          (open: {nick, camp, lvl} | null)
-//   {t:"camp_list"}                        -> {t:"camp_list", rooms:[{code, pub, open, n, lim}]} (odada olmak gerekmez)
+//   {t:"camp_list"}                        -> {t:"camp_list", rooms:[{code, kind, pub, open, n, lim}]} (odada olmak gerekmez)
+//                                          kind "table": herkese açık oyun masası (open: {nick, sid, lvl, game, lang, play})
 // Bağlantısı kopan koltuk 90 sn tutulur ({t:"camp_peer", seat, on:false}); dönmezse boşalır. Ev sahibi dönmezse
 // kamp kapanır. Atılan oyuncu (cid) o kampa 2 dakika giremez ({t:"error", reason:"banned", wait:sn}).
 const CAMP_SEATS = 4;
@@ -388,7 +389,8 @@ function handleCamp(ws, m) {
         if ((Number(m.v) || 0) !== (room.v || 0)) continue; // başka sürümdeki kamplar listede görünmez
         const n = room.seats.filter((s) => s).length;
         if (n >= room.lim) continue;
-        out.push({ code, pub: room.pub || null, open: room.open || null, n, lim: room.lim,
+        // kind: "camp" (Açık Kamplar) ya da "table" (Açık masalar: Arkadaşla Oyna > Rastgele oyna / Açık masalar)
+        out.push({ code, kind: room.kind || "camp", pub: room.pub || null, open: room.open || null, n, lim: room.lim,
           at: Math.max(room.pub ? room.pub_at || 0 : 0, room.open ? room.open_at || 0 : 0) });
       }
       out.sort((a, b) => b.at - a.at);
